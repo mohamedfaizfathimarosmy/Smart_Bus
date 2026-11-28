@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Bus | Sri Lanka Route Finder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation / Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🚌</span>
+        <div>
+          <h1 class="brand-title">Smart Bus</h1>
+          <p class="brand-subtitle">Sri Lanka Route Finder &amp; Fare Estimator</p>
+        </div>
+      </div>
+      <span class="header-badge">Hackathon Demo</span>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero & Search Card -->
+    <section class="search-card" aria-labelledby="search-heading">
+      <div class="search-intro">
+        <h2 id="search-heading">Find Your Bus Route</h2>
+        <p>
+          Select your starting town and destination in Eastern Sri Lanka to view sample bus numbers,
+          stops, estimated travel times, and illustrative fares.
+        </p>
+      </div>
+
+      <form id="route-search-form" class="search-form" novalidate>
+        <div class="form-row">
+          <!-- Starting Point Dropdown -->
+          <div class="form-group">
+            <label for="start-location">Starting Point</label>
+            <select id="start-location" name="start-location" required>
+              <option value="">-- Select Starting Point --</option>
+              <option value="Sammanthurai">Sammanthurai</option>
+              <option value="Ampara">Ampara</option>
+              <option value="Kalmunai">Kalmunai</option>
+              <option value="Akkaraipattu">Akkaraipattu</option>
+            </select>
+          </div>
+
+          <!-- Swap Locations Button -->
+          <div class="swap-wrapper">
+            <button
+              type="button"
+              id="swap-btn"
+              class="btn-swap"
+              title="Swap Starting Point and Destination"
+              aria-label="Swap Starting Point and Destination"
+            >
+              <span class="swap-icon" aria-hidden="true">⇄</span>
+              <span class="swap-text">Swap</span>
+            </button>
+          </div>
+
+          <!-- Destination Dropdown -->
+          <div class="form-group">
+            <label for="end-location">Destination</label>
+            <select id="end-location" name="end-location" required>
+              <option value="">-- Select Destination --</option>
+              <option value="Sammanthurai">Sammanthurai</option>
+              <option value="Ampara">Ampara</option>
+              <option value="Kalmunai">Kalmunai</option>
+              <option value="Akkaraipattu">Akkaraipattu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="search-btn" class="btn-primary">
+            Search Bus Route
+          </button>
+          <button type="button" id="reset-btn" class="btn-secondary">
+            Clear Selection
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Sample Route Shortcuts -->
+      <div class="quick-routes" aria-label="Quick sample route shortcuts">
+        <span class="quick-label">Try a sample search:</span>
+        <div class="quick-buttons">
+          <button type="button" class="quick-chip" data-start="Sammanthurai" data-end="Kalmunai">
+            Sammanthurai → Kalmunai
+          </button>
+          <button type="button" class="quick-chip" data-start="Ampara" data-end="Kalmunai">
+            Ampara → Kalmunai
+          </button>
+          <button type="button" class="quick-chip" data-start="Kalmunai" data-end="Akkaraipattu">
+            Kalmunai → Akkaraipattu
+          </button>
+          <button type="button" class="quick-chip" data-start="Sammanthurai" data-end="Akkaraipattu">
+            Sammanthurai → Akkaraipattu
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disclaimer Banner -->
+    <div class="disclaimer-banner" role="note">
+      <strong>Illustrative Sample Data Notice:</strong>
+      All bus numbers, routes, travel times, and fares (LKR) shown on this website are
+      <strong>illustrative estimates only</strong> for demonstration purposes and do not represent
+      official SLTB or National Transport Commission (NTC) schedules or fares.
+    </div>
+
+    <!-- Results Section -->
+    <section id="results-section" class="results-section" aria-live="polite">
+      <div id="results-header" class="results-header hidden">
+        <h3 id="results-title">Available Routes</h3>
+        <span id="results-count" class="results-count"></span>
+      </div>
+
+      <!-- Dynamic Route Cards or Messages appear here -->
+      <div id="results-container" class="results-container">
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">🗺️</div>
+          <h3>Ready to Search</h3>
+          <p>
+            Choose a <strong>Starting Point</strong> and <strong>Destination</strong> above, then click
+            <strong>Search Bus Route</strong> to view available sample buses.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Smart Bus</strong> &mdash; College Hackathon Prototype &bull;
+        Sample estimates only (not official transport data).
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
