@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore All Routes | Smart Bus</title>
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: "#0a66c2",
+              dark: "#084d93",
+              light: "#eef5fc"
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-[#0a66c2] selection:text-white">
+
+  <!-- Top Navigation / Header (Same style & branding as index.html) -->
+  <header class="bg-gradient-to-r from-[#084d93] to-[#0a66c2] text-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3.5 group focus:outline-none">
+        <span
+          class="text-3xl bg-white/15 w-12 h-12 rounded-2xl grid place-items-center transition-transform duration-200 group-hover:scale-105"
+          aria-hidden="true"
+        >
+          🚌
+        </span>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight leading-tight">Smart Bus</h1>
+          <p class="text-sm text-blue-100">Sri Lanka Route Finder &amp; Fare Estimator</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <nav aria-label="Primary navigation" class="flex items-center gap-2">
+          <a
+            href="index.html"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/15 hover:text-white transition"
+          >
+            Route Search
+          </a>
+          <a
+            href="routes.html"
+            aria-current="page"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#0a66c2] shadow-sm"
+          >
+            All Routes
+          </a>
+        </nav>
+        <span class="bg-white/15 border border-white/30 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">
+          Hackathon Demo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-5 py-10 sm:py-12">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eef5fc] text-[#0a66c2] text-xs font-bold uppercase tracking-wider mb-3">
+            <span class="w-2 h-2 rounded-full bg-[#0a66c2]"></span>
+            Eastern Province Directory
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            Explore All Routes
+          </h2>
+          <p class="mt-2.5 text-slate-600 text-base sm:text-lg">
+            Browse sample bus connections across Ampara, Kalmunai, Akkaraipattu, and Sammanthurai.
+            Filter by starting town or service class and inspect illustrative departures.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 self-start md:self-auto">
+          <div class="w-10 h-10 rounded-xl bg-[#0a66c2] text-white grid place-items-center font-bold text-lg">
+            12
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sample Network</p>
+            <p class="text-sm font-bold text-slate-900">Active Demo Routes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-8 space-y-6">
+
+    <!-- Top Filter Bar (Modern Uber-like Floating Bar) -->
+    <section
+      aria-label="Filter bus routes"
+      class="bg-white rounded-2xl shadow-md border border-slate-200/80 p-4 sm:p-5"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+        <!-- From Dropdown -->
+        <div class="lg:col-span-5">
+          <label for="filter-from" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            From
+          </label>
+          <div class="relative">
+            <select
+              id="filter-from"
+              class="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-900 font-semibold text-sm rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#0a66c2] focus:border-[#0a66c2] transition cursor-pointer"
+            >
+              <option value="All">All Starting Towns</option>
+              <option value="Ampara">Ampara</option>
+              <option value="Kalmunai">Kalmunai</option>
+              <option value="Akkaraipattu">Akkaraipattu</option>
+            </select>
+            <svg
+              class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bus Type Dropdown -->
+        <div class="lg:col-span-5">
+          <label for="filter-type" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Bus Type
+          </label>
+          <div class="relative">
+            <select
+              id="filter-type"
+              class="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-900 font-semibold text-sm rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-[#0a66c2] focus:border-[#0a66c2] transition cursor-pointer"
+            >
+              <option value="All">All Bus Types</option>
+              <option value="Normal">Normal</option>
+              <option value="Semi-Luxury">Semi-Luxury</option>
+              <option value="A/C Express">A/C Express</option>
+            </select>
+            <svg
+              class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Reset Filters Button -->
+        <div class="sm:col-span-2 lg:col-span-2">
+          <button
+            type="button"
+            id="reset-filters-btn"
+            class="w-full py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition cursor-pointer active:scale-[0.98]"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Status & Illustrative Note -->
+      <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <p class="text-slate-600 font-medium">
+          Showing <span id="visible-count" class="font-bold text-[#0a66c2]">12</span> of 12 sample routes
+        </p>
+        <p class="text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full font-medium">
+          Illustrative estimates only &mdash; not official SLTB or NTC schedules/fares.
+        </p>
+      </div>
+    </section>
+
+    <!-- 12 Route Cards Responsive Grid -->
+    <section aria-label="Bus routes list">
+      <div
+        id="routes-grid"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Empty Filter State -->
+      <div
+        id="empty-filter-state"
+        class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm"
+      >
+        <p class="text-3xl mb-2" aria-hidden="true">🚌</p>
+        <h3 class="text-lg font-bold text-slate-900">No Matching Sample Routes</h3>
+        <p class="text-sm text-slate-600 mt-1">
+          No sample routes match your selected filters. Try resetting the filter bar.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Timing Modal -->
+  <div
+    id="timing-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 relative">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span
+            id="modal-badge"
+            class="inline-block bg-[#0a66c2] text-white text-xs font-bold px-3 py-1 rounded-full mb-2"
+          >
+            Route
+          </span>
+          <h3 id="modal-title" class="text-xl font-extrabold text-slate-900">
+            Route Timings
+          </h3>
+          <p id="modal-via" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button
+          type="button"
+          id="close-modal-btn"
+          aria-label="Close timings modal"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 grid place-items-center font-bold transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-3 bg-[#eef5fc] rounded-xl p-3.5">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Est. Duration</p>
+          <p id="modal-duration" class="text-sm font-bold text-slate-900 mt-0.5"></p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Est. Fare</p>
+          <p id="modal-fare" class="text-sm font-bold text-[#0a66c2] mt-0.5"></p>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+          Sample Departure Timings (Illustrative)
+        </p>
+        <div id="modal-timings" class="grid grid-cols-3 gap-2">
+          <!-- Departure chips injected by JS -->
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+        <strong>Notice:</strong> Departure times and fares are illustrative sample estimates only and not official timetables.
+      </p>
+
+      <button
+        type="button"
+        id="modal-done-btn"
+        class="mt-5 w-full py-3 rounded-xl bg-[#0a66c2] hover:bg-[#084d93] text-white font-semibold text-sm transition cursor-pointer"
+      >
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer (Same as index.html) -->
+  <footer class="bg-white border-t border-blue-100 py-4 text-center text-slate-600 text-sm">
+    <div class="max-w-6xl mx-auto px-5">
+      <p>
+        <strong>Smart Bus</strong> &mdash; College Hackathon Prototype &bull;
+        Sample estimates only (not official transport data).
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // 12 Sample Routes across Ampara, Kalmunai, Akkaraipattu (and Sammanthurai)
+    // NOTE: All timings and fares are illustrative sample estimates only.
+    const ROUTES_DATA = [
+      {
+        id: 1,
+        routeNumber: "Route 98",
+        busType: "Normal",
+        from: "Ampara",
+        to: "Kalmunai",
+        via: "Chavalakadai, Sammanthurai Jct",
+        duration: "45 mins (Est.)",
+        fare: "LKR 150 (Est.)",
+        timings: ["06:00 AM", "07:15 AM", "09:00 AM", "11:30 AM", "02:00 PM", "04:45 PM"]
+      },
+      {
+        id: 2,
+        routeNumber: "Route 98-E",
+        busType: "A/C Express",
+        from: "Ampara",
+        to: "Kalmunai",
+        via: "Chavalakadai Express",
+        duration: "35 mins (Est.)",
+        fare: "LKR 240 (Est.)",
+        timings: ["06:45 AM", "08:30 AM", "10:30 AM", "01:15 PM", "03:45 PM", "05:30 PM"]
+      },
+      {
+        id: 3,
+        routeNumber: "Route 214",
+        busType: "Normal",
+        from: "Ampara",
+        to: "Sammanthurai",
+        via: "Valathapiddy, Veeramunai",
+        duration: "40 mins (Est.)",
+        fare: "LKR 120 (Est.)",
+        timings: ["06:15 AM", "08:00 AM", "10:15 AM", "12:30 PM", "03:00 PM", "05:15 PM"]
+      },
+      {
+        id: 4,
+        routeNumber: "Route 218",
+        busType: "Semi-Luxury",
+        from: "Ampara",
+        to: "Akkaraipattu",
+        via: "Irakkamam, Addalaichenai",
+        duration: "55 mins (Est.)",
+        fare: "LKR 170 (Est.)",
+        timings: ["06:30 AM", "08:45 AM", "11:00 AM", "01:45 PM", "04:00 PM", "06:00 PM"]
+      },
+      {
+        id: 5,
+        routeNumber: "Route 98",
+        busType: "Normal",
+        from: "Kalmunai",
+        to: "Sammanthurai",
+        via: "Sainthamaruthu, Malwatta",
+        duration: "20 mins (Est.)",
+        fare: "LKR 70 (Est.)",
+        timings: ["06:00 AM", "07:00 AM", "08:30 AM", "10:00 AM", "01:00 PM", "04:15 PM"]
+      },
+      {
+        id: 6,
+        routeNumber: "Route 67",
+        busType: "Normal",
+        from: "Kalmunai",
+        to: "Akkaraipattu",
+        via: "Nintavur, Addalaichenai",
+        duration: "35 mins (Est.)",
+        fare: "LKR 110 (Est.)",
+        timings: ["05:45 AM", "07:10 AM", "09:15 AM", "11:45 AM", "02:30 PM", "05:00 PM"]
+      },
+      {
+        id: 7,
+        routeNumber: "Route 67-S",
+        busType: "Semi-Luxury",
+        from: "Kalmunai",
+        to: "Akkaraipattu",
+        via: "Nintavur Bypass",
+        duration: "25 mins (Est.)",
+        fare: "LKR 160 (Est.)",
+        timings: ["07:30 AM", "09:45 AM", "12:15 PM", "02:45 PM", "04:30 PM", "06:15 PM"]
+      },
+      {
+        id: 8,
+        routeNumber: "Route 98-A",
+        busType: "A/C Express",
+        from: "Kalmunai",
+        to: "Ampara",
+        via: "Sammanthurai Jct, Chavalakadai",
+        duration: "45 mins (Est.)",
+        fare: "LKR 230 (Est.)",
+        timings: ["06:30 AM", "08:15 AM", "10:45 AM", "01:30 PM", "03:30 PM", "05:45 PM"]
+      },
+      {
+        id: 9,
+        routeNumber: "Route 67",
+        busType: "Normal",
+        from: "Akkaraipattu",
+        to: "Kalmunai",
+        via: "Addalaichenai, Nintavur",
+        duration: "35 mins (Est.)",
+        fare: "LKR 110 (Est.)",
+        timings: ["06:00 AM", "07:30 AM", "09:30 AM", "12:00 PM", "02:15 PM", "04:45 PM"]
+      },
+      {
+        id: 10,
+        routeNumber: "Route 218",
+        busType: "Normal",
+        from: "Akkaraipattu",
+        to: "Ampara",
+        via: "Addalaichenai, Irakkamam",
+        duration: "55 mins (Est.)",
+        fare: "LKR 170 (Est.)",
+        timings: ["06:15 AM", "08:00 AM", "10:30 AM", "01:00 PM", "03:15 PM", "05:30 PM"]
+      },
+      {
+        id: 11,
+        routeNumber: "Route 218-L",
+        busType: "Semi-Luxury",
+        from: "Akkaraipattu",
+        to: "Ampara",
+        via: "Irakkamam Express",
+        duration: "45 mins (Est.)",
+        fare: "LKR 220 (Est.)",
+        timings: ["07:00 AM", "09:15 AM", "11:45 AM", "02:30 PM", "04:45 PM", "06:30 PM"]
+      },
+      {
+        id: 12,
+        routeNumber: "Route 48-AC",
+        busType: "A/C Express",
+        from: "Akkaraipattu",
+        to: "Sammanthurai",
+        via: "Nintavur, Sainthamaruthu",
+        duration: "40 mins (Est.)",
+        fare: "LKR 210 (Est.)",
+        timings: ["06:45 AM", "09:00 AM", "11:30 AM", "02:00 PM", "04:15 PM", "06:00 PM"]
+      }
+    ];
+
+    const routesGrid = document.getElementById("routes-grid");
+    const emptyState = document.getElementById("empty-filter-state");
+    const filterFrom = document.getElementById("filter-from");
+    const filterType = document.getElementById("filter-type");
+    const resetFiltersBtn = document.getElementById("reset-filters-btn");
+    const visibleCountEl = document.getElementById("visible-count");
+
+    // Modal elements
+    const timingModal = document.getElementById("timing-modal");
+    const modalBadge = document.getElementById("modal-badge");
+    const modalTitle = document.getElementById("modal-title");
+    const modalVia = document.getElementById("modal-via");
+    const modalDuration = document.getElementById("modal-duration");
+    const modalFare = document.getElementById("modal-fare");
+    const modalTimings = document.getElementById("modal-timings");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+    const modalDoneBtn = document.getElementById("modal-done-btn");
+
+    function getBusTypeBadgeClasses(busType) {
+      if (busType === "A/C Express") {
+        return "bg-emerald-50 text-emerald-700 border border-emerald-200";
+      }
+      if (busType === "Semi-Luxury") {
+        return "bg-indigo-50 text-indigo-700 border border-indigo-200";
+      }
+      return "bg-slate-100 text-slate-700 border border-slate-200";
+    }
+
+    function createRouteCardHTML(route) {
+      const typeClasses = getBusTypeBadgeClasses(route.busType);
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-6 flex flex-col justify-between">
+          <div>
+            <!-- Top Row: Blue Route Number Badge & Bus Type -->
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <span class="inline-flex items-center gap-1.5 bg-[#0a66c2] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
+                ${route.routeNumber}
+              </span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${typeClasses}">
+                ${route.busType}
+              </span>
+            </div>
+
+            <!-- From -> To with Arrow Icon -->
+            <div class="flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
+              <span>${route.from}</span>
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#eef5fc] text-[#0a66c2] shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </span>
+              <span>${route.to}</span>
+            </div>
+
+            <!-- Via Cities Small Text -->
+            <p class="text-xs text-slate-500 mt-1.5 font-medium">
+              Via ${route.via}
+            </p>
+
+            <!-- Duration and Fare -->
+            <div class="mt-5 grid grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Duration</p>
+                <p class="text-sm font-bold text-slate-900 mt-0.5">${route.duration}</p>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fare</p>
+                <p class="text-sm font-bold text-[#0a66c2] mt-0.5">${route.fare}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- View Timing Button -->
+          <button
+            type="button"
+            data-route-id="${route.id}"
+            class="view-timing-btn mt-5 w-full py-3 px-4 rounded-xl bg-[#0a66c2] hover:bg-[#084d93] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm hover:shadow transition cursor-pointer active:scale-[0.98]"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            View Timing
+          </button>
+        </article>
+      `;
+    }
+
+    function renderRoutes() {
+      const selectedFrom = filterFrom.value;
+      const selectedType = filterType.value;
+
+      const filtered = ROUTES_DATA.filter((route) => {
+        const matchesFrom = selectedFrom === "All" || route.from === selectedFrom;
+        const matchesType = selectedType === "All" || route.busType === selectedType;
+        return matchesFrom && matchesType;
+      });
+
+      visibleCountEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        routesGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      routesGrid.innerHTML = filtered.map(createRouteCardHTML).join("");
+    }
+
+    function openTimingModal(routeId) {
+      const route = ROUTES_DATA.find((item) => item.id === Number(routeId));
+      if (!route) return;
+
+      modalBadge.textContent = `${route.routeNumber} • ${route.busType}`;
+      modalTitle.textContent = `${route.from} → ${route.to}`;
+      modalVia.textContent = `Via ${route.via}`;
+      modalDuration.textContent = route.duration;
+      modalFare.textContent = route.fare;
+
+      modalTimings.innerHTML = route.timings
+        .map(
+          (time) => `
+            <span class="text-center py-2 px-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200">
+              ${time}
+            </span>
+          `
+        )
+        .join("");
+
+      timingModal.classList.remove("hidden");
+    }
+
+    function closeTimingModal() {
+      timingModal.classList.add("hidden");
+    }
+
+    // Event Listeners
+    filterFrom.addEventListener("change", renderRoutes);
+    filterType.addEventListener("change", renderRoutes);
+
+    resetFiltersBtn.addEventListener("click", () => {
+      filterFrom.value = "All";
+      filterType.value = "All";
+      renderRoutes();
+    });
+
+    routesGrid.addEventListener("click", (event) => {
+      const btn = event.target.closest(".view-timing-btn");
+      if (btn) {
+        openTimingModal(btn.dataset.routeId);
+      }
+    });
+
+    closeModalBtn.addEventListener("click", closeTimingModal);
+    modalDoneBtn.addEventListener("click", closeTimingModal);
+    timingModal.addEventListener("click", (event) => {
+      if (event.target === timingModal) {
+        closeTimingModal();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !timingModal.classList.contains("hidden")) {
+        closeTimingModal();
+      }
+    });
+
+    // Initial render
+    renderRoutes();
+  </script>
+</body>
+</html>

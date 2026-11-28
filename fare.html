@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Fare Calculator | Smart Bus</title>
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Smooth custom range slider styling */
+    input[type="range"].fare-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].fare-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0a66c2;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(10, 102, 194, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"].fare-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 6px 16px rgba(10, 102, 194, 0.5);
+    }
+
+    input[type="range"].fare-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0a66c2;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(10, 102, 194, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        box-shadow: 0 10px 25px rgba(10, 102, 194, 0.28);
+      }
+      50% {
+        box-shadow: 0 14px 32px rgba(10, 102, 194, 0.45);
+      }
+    }
+
+    .btn-calculate-glow {
+      animation: gentlePulse 2.6s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-[#eef5fc] via-white to-[#dbeafe] text-slate-900 antialiased selection:bg-[#0a66c2] selection:text-white">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas
+    id="confetti-canvas"
+    class="fixed inset-0 w-full h-full pointer-events-none z-50"
+    aria-hidden="true"
+  ></canvas>
+
+  <!-- Top Navigation / Header (Same style & branding as index.html & routes.html) -->
+  <header class="bg-gradient-to-r from-[#084d93] to-[#0a66c2] text-white shadow-sm relative z-10">
+    <div class="max-w-6xl mx-auto px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3.5 group focus:outline-none">
+        <span
+          class="text-3xl bg-white/15 w-12 h-12 rounded-2xl grid place-items-center transition-transform duration-200 group-hover:scale-105"
+          aria-hidden="true"
+        >
+          🚌
+        </span>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight leading-tight">Smart Bus</h1>
+          <p class="text-sm text-blue-100">Sri Lanka Route Finder &amp; Fare Estimator</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <nav aria-label="Primary navigation" class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <a
+            href="index.html"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/15 hover:text-white transition"
+          >
+            Route Search
+          </a>
+          <a
+            href="routes.html"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/15 hover:text-white transition"
+          >
+            All Routes
+          </a>
+          <a
+            href="fare.html"
+            aria-current="page"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#0a66c2] shadow-sm"
+          >
+            Fare Calculator
+          </a>
+        </nav>
+        <span class="bg-white/15 border border-white/30 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">
+          Hackathon Demo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-10 space-y-10 relative z-10">
+
+    <!-- Centered Hero Title with Icon -->
+    <section class="text-center max-w-2xl mx-auto">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0a66c2] text-white shadow-lg shadow-[#0a66c2]/25 mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Smart Fare Calculator
+      </h2>
+      <p class="mt-2.5 text-slate-600 text-base sm:text-lg">
+        Slide your travel distance, choose a bus class, and calculate an instant illustrative fare breakdown.
+      </p>
+    </section>
+
+    <!-- Center Glassmorphism Calculator Card -->
+    <section
+      aria-label="Fare calculator"
+      class="max-w-2xl mx-auto bg-white/75 backdrop-blur-xl border border-white/90 rounded-2xl shadow-2xl p-6 sm:p-8 transition-all duration-300"
+    >
+      <div class="space-y-7">
+        <!-- Distance Slider (1km to 300km) with Live Value Display -->
+        <div>
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <label for="distance-slider" class="text-sm font-bold uppercase tracking-wider text-slate-600">
+              Trip Distance
+            </label>
+            <div class="inline-flex items-baseline gap-1 bg-[#0a66c2] text-white px-4 py-1.5 rounded-full shadow-sm">
+              <span id="distance-value" class="text-xl font-extrabold tabular-nums">25</span>
+              <span class="text-xs font-semibold text-blue-100">km</span>
+            </div>
+          </div>
+
+          <input
+            type="range"
+            id="distance-slider"
+            min="1"
+            max="300"
+            value="25"
+            class="fare-slider w-full cursor-pointer"
+            aria-label="Trip distance in kilometers"
+          />
+
+          <div class="flex justify-between text-xs font-semibold text-slate-400 mt-2">
+            <span>1 km</span>
+            <span>150 km</span>
+            <span>300 km</span>
+          </div>
+
+          <!-- Quick Distance Presets -->
+          <div class="flex flex-wrap items-center gap-2 mt-3.5">
+            <span class="text-xs font-semibold text-slate-500">Quick set:</span>
+            <button type="button" class="dist-preset px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#eef5fc] hover:text-[#0a66c2] text-slate-700 transition cursor-pointer" data-km="12">12 km</button>
+            <button type="button" class="dist-preset px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#eef5fc] hover:text-[#0a66c2] text-slate-700 transition cursor-pointer" data-km="25">25 km</button>
+            <button type="button" class="dist-preset px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#eef5fc] hover:text-[#0a66c2] text-slate-700 transition cursor-pointer" data-km="45">45 km</button>
+            <button type="button" class="dist-preset px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#eef5fc] hover:text-[#0a66c2] text-slate-700 transition cursor-pointer" data-km="120">120 km</button>
+          </div>
+        </div>
+
+        <!-- Bus Type Selector with Icons (Normal / Semi / Luxury) -->
+        <div>
+          <span class="block text-sm font-bold uppercase tracking-wider text-slate-600 mb-3">
+            Select Bus Type
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Bus Type">
+            <!-- Normal -->
+            <button
+              type="button"
+              data-type="Normal"
+              class="bus-type-card group text-left p-4 rounded-2xl border-2 border-[#0a66c2] bg-[#eef5fc] shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              aria-checked="true"
+              role="radio"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-10 h-10 rounded-xl bg-[#0a66c2] text-white grid place-items-center transition-transform group-hover:scale-105">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M7 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 11-4 0 2 2 0 014 0zM5 17H4a1 1 0 01-1-1V7a3 3 0 013-3h12a3 3 0 013 3v9a1 1 0 01-1 1h-1M3 10h18" />
+                  </svg>
+                </span>
+                <span class="type-dot w-4 h-4 rounded-full border-4 border-[#0a66c2] bg-white"></span>
+              </div>
+              <p class="font-bold text-slate-900 text-sm">Normal</p>
+              <p class="text-xs text-slate-500 mt-0.5">Standard commuter</p>
+            </button>
+
+            <!-- Semi -->
+            <button
+              type="button"
+              data-type="Semi"
+              class="bus-type-card group text-left p-4 rounded-2xl border-2 border-slate-200 bg-white/90 hover:border-[#0a66c2]/50 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              aria-checked="false"
+              role="radio"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-10 h-10 rounded-xl bg-slate-100 text-[#0a66c2] grid place-items-center transition-transform group-hover:scale-105">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </span>
+                <span class="type-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white"></span>
+              </div>
+              <p class="font-bold text-slate-900 text-sm">Semi-Luxury</p>
+              <p class="text-xs text-slate-500 mt-0.5">Faster limited stops</p>
+            </button>
+
+            <!-- Luxury -->
+            <button
+              type="button"
+              data-type="Luxury"
+              class="bus-type-card group text-left p-4 rounded-2xl border-2 border-slate-200 bg-white/90 hover:border-[#0a66c2]/50 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              aria-checked="false"
+              role="radio"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-10 h-10 rounded-xl bg-slate-100 text-[#0a66c2] grid place-items-center transition-transform group-hover:scale-105">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l3 3m-3-3L9 6m3 15l3-3m-3 3l-3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+                  </svg>
+                </span>
+                <span class="type-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white"></span>
+              </div>
+              <p class="font-bold text-slate-900 text-sm">Luxury (A/C)</p>
+              <p class="text-xs text-slate-500 mt-0.5">Air-conditioned express</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Big Animated Calculate Button -->
+        <button
+          type="button"
+          id="calculate-btn"
+          class="btn-calculate-glow w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#0a66c2] to-[#1d74d1] hover:from-[#084d93] hover:to-[#0a66c2] text-white font-bold text-lg flex items-center justify-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+        >
+          <span>Calculate Fare</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Result Breakdown Section -->
+    <section
+      id="result-section"
+      aria-live="polite"
+      class="hidden max-w-2xl mx-auto"
+    >
+      <div
+        id="result-card"
+        class="bg-white rounded-2xl border border-blue-100 shadow-xl p-6 sm:p-8"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#0a66c2] bg-[#eef5fc] px-3 py-1 rounded-full">
+              Illustrative Fare Breakdown
+            </span>
+            <p id="result-summary-text" class="text-sm text-slate-600 mt-1.5 font-medium"></p>
+          </div>
+          <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-center">
+            Sample Estimate Only
+          </span>
+        </div>
+
+        <!-- Base Fare + Distance Charge = Total Fare -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-5 items-center gap-4 text-center sm:text-left">
+          <div class="sm:col-span-2 bg-slate-50 rounded-2xl p-4 border border-slate-100">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Base Fare</p>
+            <p id="base-fare-el" class="text-xl font-extrabold text-slate-900 mt-1">LKR 0</p>
+          </div>
+
+          <div class="text-2xl font-extrabold text-slate-400 text-center" aria-hidden="true">+</div>
+
+          <div class="sm:col-span-2 bg-slate-50 rounded-2xl p-4 border border-slate-100">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Distance Charge</p>
+            <p id="distance-charge-el" class="text-xl font-extrabold text-slate-900 mt-1">LKR 0</p>
+            <p id="rate-detail-el" class="text-[11px] text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="mt-5 bg-gradient-to-r from-[#eef5fc] to-[#dbeafe]/60 border border-[#0a66c2]/20 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#0a66c2]">
+              Estimated Total Fare
+            </p>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Base fare + Distance charge (illustrative only)
+            </p>
+          </div>
+          <div class="text-center sm:text-right">
+            <span id="total-fare-el" class="text-3xl sm:text-4xl font-black text-[#0a66c2] tracking-tight">
+              LKR 0
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Routes Fare Chart Table -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xl overflow-hidden">
+      <div class="p-6 sm:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Popular Routes Fare Chart</h3>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Sample illustrative fares across Eastern Sri Lanka. Click <strong>Simulate</strong> to load any route above.
+          </p>
+        </div>
+        <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          Not official SLTB / NTC fares
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3.5 px-6">Route</th>
+              <th class="py-3.5 px-4">Approx. Distance</th>
+              <th class="py-3.5 px-4">Normal (Est.)</th>
+              <th class="py-3.5 px-4">Semi-Luxury (Est.)</th>
+              <th class="py-3.5 px-4">Luxury A/C (Est.)</th>
+              <th class="py-3.5 px-6 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="fare-chart-body" class="divide-y divide-slate-100 text-sm">
+            <!-- Rows populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer (Same as index.html & routes.html) -->
+  <footer class="bg-white border-t border-blue-100 py-4 text-center text-slate-600 text-sm relative z-10">
+    <div class="max-w-6xl mx-auto px-5">
+      <p>
+        <strong>Smart Bus</strong> &mdash; College Hackathon Prototype &bull;
+        Sample estimates only (not official transport data).
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Illustrative pricing model (LKR) for demonstration only
+    const FARE_RATES = {
+      Normal: { label: "Normal", base: 40, perKm: 3.5 },
+      Semi: { label: "Semi-Luxury", base: 60, perKm: 5.0 },
+      Luxury: { label: "Luxury (A/C)", base: 90, perKm: 7.5 }
+    };
+
+    const POPULAR_ROUTES = [
+      { route: "Sammanthurai → Kalmunai", km: 10 },
+      { route: "Kalmunai → Akkaraipattu", km: 18 },
+      { route: "Ampara → Sammanthurai", km: 22 },
+      { route: "Ampara → Kalmunai", km: 28 },
+      { route: "Ampara → Akkaraipattu", km: 32 },
+      { route: "Akkaraipattu → Sammanthurai", km: 24 }
+    ];
+
+    let selectedBusType = "Normal";
+
+    const slider = document.getElementById("distance-slider");
+    const distanceValueEl = document.getElementById("distance-value");
+    const busTypeCards = document.querySelectorAll(".bus-type-card");
+    const presetButtons = document.querySelectorAll(".dist-preset");
+    const calculateBtn = document.getElementById("calculate-btn");
+
+    const resultSection = document.getElementById("result-section");
+    const resultCard = document.getElementById("result-card");
+    const resultSummaryText = document.getElementById("result-summary-text");
+    const baseFareEl = document.getElementById("base-fare-el");
+    const distanceChargeEl = document.getElementById("distance-charge-el");
+    const rateDetailEl = document.getElementById("rate-detail-el");
+    const totalFareEl = document.getElementById("total-fare-el");
+    const fareChartBody = document.getElementById("fare-chart-body");
+
+    // Update slider track fill dynamically
+    function updateSliderVisual() {
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const val = Number(slider.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      distanceValueEl.textContent = val;
+      slider.style.background = `linear-gradient(to right, #0a66c2 0%, #0a66c2 ${pct}%, #dbeafe ${pct}%, #dbeafe 100%)`;
+    }
+
+    // Highlight selected bus type card
+    function selectBusType(type) {
+      selectedBusType = type;
+      busTypeCards.forEach((card) => {
+        const isActive = card.dataset.type === type;
+        const iconWrap = card.querySelector("span");
+        const dot = card.querySelector(".type-dot");
+
+        card.setAttribute("aria-checked", isActive ? "true" : "false");
+
+        if (isActive) {
+          card.classList.remove("border-slate-200", "bg-white/90");
+          card.classList.add("border-[#0a66c2]", "bg-[#eef5fc]");
+          iconWrap.classList.remove("bg-slate-100", "text-[#0a66c2]");
+          iconWrap.classList.add("bg-[#0a66c2]", "text-white");
+          dot.classList.remove("border-2", "border-slate-300");
+          dot.classList.add("border-4", "border-[#0a66c2]");
+        } else {
+          card.classList.remove("border-[#0a66c2]", "bg-[#eef5fc]");
+          card.classList.add("border-slate-200", "bg-white/90");
+          iconWrap.classList.remove("bg-[#0a66c2]", "text-white");
+          iconWrap.classList.add("bg-slate-100", "text-[#0a66c2]");
+          dot.classList.remove("border-4", "border-[#0a66c2]");
+          dot.classList.add("border-2", "border-slate-300");
+        }
+      });
+    }
+
+    // Calculate illustrative fare
+    function computeFare(km, type) {
+      const rate = FARE_RATES[type];
+      const base = rate.base;
+      const distanceCharge = Math.round(km * rate.perKm);
+      const total = base + distanceCharge;
+      return { base, distanceCharge, total, rate };
+    }
+
+    // Animate total fare count-up
+    function animateTotalValue(targetTotal) {
+      const duration = 420;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(targetTotal * eased);
+        totalFareEl.textContent = `LKR ${current.toLocaleString()}`;
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Lightweight Canvas Confetti Burst
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiFrame = null;
+
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#0a66c2", "#38bdf8", "#2563eb", "#10b981", "#f59e0b", "#6366f1"];
+      confettiParticles = Array.from({ length: 75 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+        y: canvas.height * 0.48,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -11 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12,
+        life: 1
+      }));
+
+      if (confettiFrame) cancelAnimationFrame(confettiFrame);
+
+      function updateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.rotation += p.vRot;
+          p.life -= 0.014;
+
+          if (p.life > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(p.life, 0);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+
+        confettiParticles = confettiParticles.filter((p) => p.life > 0);
+        if (confettiParticles.length > 0) {
+          confettiFrame = requestAnimationFrame(updateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      confettiFrame = requestAnimationFrame(updateConfetti);
+    }
+
+    function showFareResult(withConfetti = true) {
+      const km = Number(slider.value);
+      const { base, distanceCharge, total, rate } = computeFare(km, selectedBusType);
+
+      resultSummaryText.textContent = `${km} km trip • ${rate.label} Service`;
+      baseFareEl.textContent = `LKR ${base.toLocaleString()}`;
+      distanceChargeEl.textContent = `LKR ${distanceCharge.toLocaleString()}`;
+      rateDetailEl.textContent = `${km} km × LKR ${rate.perKm}/km (Est.)`;
+
+      resultSection.classList.remove("hidden");
+      resultCard.classList.remove("animate-pop-in");
+      void resultCard.offsetWidth; // trigger reflow to replay animation
+      resultCard.classList.add("animate-pop-in");
+
+      animateTotalValue(total);
+
+      if (withConfetti) {
+        launchConfetti();
+      }
+    }
+
+    // Render Popular Routes Fare Chart
+    function renderFareChart() {
+      fareChartBody.innerHTML = POPULAR_ROUTES.map((item) => {
+        const normalFare = computeFare(item.km, "Normal").total;
+        const semiFare = computeFare(item.km, "Semi").total;
+        const luxuryFare = computeFare(item.km, "Luxury").total;
+
+        return `
+          <tr class="hover:bg-[#eef5fc]/60 transition-colors">
+            <td class="py-4 px-6 font-bold text-slate-900 whitespace-nowrap">${item.route}</td>
+            <td class="py-4 px-4 text-slate-600 font-medium whitespace-nowrap">~${item.km} km</td>
+            <td class="py-4 px-4 font-semibold text-slate-800 whitespace-nowrap">LKR ${normalFare}</td>
+            <td class="py-4 px-4 font-semibold text-slate-800 whitespace-nowrap">LKR ${semiFare}</td>
+            <td class="py-4 px-4 font-bold text-[#0a66c2] whitespace-nowrap">LKR ${luxuryFare}</td>
+            <td class="py-4 px-6 text-right whitespace-nowrap">
+              <button
+                type="button"
+                data-km="${item.km}"
+                class="simulate-route-btn px-3.5 py-1.5 rounded-full bg-[#eef5fc] hover:bg-[#0a66c2] text-[#0a66c2] hover:text-white text-xs font-bold transition cursor-pointer"
+              >
+                Simulate
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Event Listeners
+    slider.addEventListener("input", updateSliderVisual);
+
+    busTypeCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        selectBusType(card.dataset.type);
+      });
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        slider.value = btn.dataset.km;
+        updateSliderVisual();
+      });
+    });
+
+    calculateBtn.addEventListener("click", () => {
+      showFareResult(true);
+      resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    fareChartBody.addEventListener("click", (event) => {
+      const btn = event.target.closest(".simulate-route-btn");
+      if (!btn) return;
+      slider.value = btn.dataset.km;
+      updateSliderVisual();
+      showFareResult(true);
+      window.scrollTo({ top: 140, behavior: "smooth" });
+    });
+
+    // Initialize UI
+    updateSliderVisual();
+    renderFareChart();
+  </script>
+</body>
+</html>
+
