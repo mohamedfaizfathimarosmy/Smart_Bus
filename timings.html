@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Bus Schedule | Smart Bus</title>
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-[#0a66c2] selection:text-white">
+
+  <!-- Top Navigation / Header (Same style & branding as index.html) -->
+  <header class="bg-gradient-to-r from-[#084d93] to-[#0a66c2] text-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3.5 group focus:outline-none">
+        <span
+          class="text-3xl bg-white/15 w-12 h-12 rounded-2xl grid place-items-center transition-transform duration-200 group-hover:scale-105"
+          aria-hidden="true"
+        >
+          🚌
+        </span>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight leading-tight">Smart Bus</h1>
+          <p class="text-sm text-blue-100">Sri Lanka Route Finder &amp; Fare Estimator</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <nav aria-label="Primary navigation" class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <a
+            href="index.html"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/15 hover:text-white transition"
+          >
+            Route Search
+          </a>
+          <a
+            href="routes.html"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/15 hover:text-white transition"
+          >
+            All Routes
+          </a>
+          <a
+            href="fare.html"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/15 hover:text-white transition"
+          >
+            Fare Calculator
+          </a>
+          <a
+            href="timings.html"
+            aria-current="page"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#0a66c2] shadow-sm"
+          >
+            Live Schedule
+          </a>
+        </nav>
+        <span class="bg-white/15 border border-white/30 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">
+          Hackathon Demo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header Section -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-5 py-8 sm:py-10">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3 flex-wrap mb-2.5">
+            <!-- Live Indicator with Animated Green Dot -->
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider">
+              <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              Live
+            </span>
+
+            <!-- Today's Date -->
+            <span
+              id="today-date"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eef5fc] text-[#0a66c2] text-xs font-semibold"
+            >
+              Loading date...
+            </span>
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            Live Bus Schedule
+          </h2>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base">
+            Google Maps-style departure timeline for Sammanthurai, Ampara, Kalmunai, and Akkaraipattu.
+          </p>
+        </div>
+
+        <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 max-w-xs">
+          <strong>Sample Demo Feed:</strong> Timings and live statuses shown here are illustrative estimates only, not official SLTB/NTC GPS tracking.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Timeline Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-5 py-8 space-y-6">
+
+    <!-- Controls Bar: Tab Switcher + Route Number Search -->
+    <section
+      aria-label="Schedule filters"
+      class="bg-white rounded-2xl border border-slate-200/80 shadow-md p-4 sm:p-5 space-y-4"
+    >
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Tab Switcher: Morning / Afternoon / Night -->
+        <div
+          class="inline-grid grid-cols-3 bg-slate-100 p-1.5 rounded-xl gap-1 w-full md:w-auto"
+          role="tablist"
+          aria-label="Time of day"
+        >
+          <button
+            type="button"
+            role="tab"
+            data-period="Morning"
+            aria-selected="true"
+            class="period-tab px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#0a66c2] text-white shadow-sm"
+          >
+            ☀️ Morning
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-period="Afternoon"
+            aria-selected="false"
+            class="period-tab px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900"
+          >
+            🌤️ Afternoon
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-period="Night"
+            aria-selected="false"
+            class="period-tab px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900"
+          >
+            🌙 Night
+          </button>
+        </div>
+
+        <!-- Search Bar to Filter Route Number -->
+        <div class="relative flex-1 md:max-w-xs">
+          <label for="route-search-input" class="sr-only">Filter by route number</label>
+          <svg
+            class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            id="route-search-input"
+            placeholder="Filter route number (e.g. 98, 67)..."
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-16 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a66c2] focus:border-[#0a66c2] transition"
+          />
+          <button
+            type="button"
+            id="clear-search-btn"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#0a66c2] hover:text-[#084d93] px-2 py-1 rounded-md hover:bg-[#eef5fc] transition cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+        <span id="period-window" class="font-semibold text-slate-600">Morning Departures (05:30 AM – 11:59 AM)</span>
+        <span>Showing <strong id="schedule-count" class="text-[#0a66c2]">0</strong> buses</span>
+      </div>
+    </section>
+
+    <!-- Google Maps-Style Timeline List -->
+    <section aria-label="Departure timeline" class="bg-white rounded-2xl border border-slate-200/80 shadow-md p-5 sm:p-7">
+      <div id="timeline-container" class="relative">
+        <!-- Timeline items injected by JavaScript -->
+      </div>
+
+      <!-- Empty Search Result State -->
+      <div id="empty-schedule-state" class="hidden py-10 text-center">
+        <p class="text-3xl mb-2" aria-hidden="true">🔍</p>
+        <h3 class="text-base font-bold text-slate-900">No Matching Route Number</h3>
+        <p class="text-sm text-slate-600 mt-1">
+          No sample departures matched your route filter in this time slot. Try another route number or switch tabs.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer (Same as index.html) -->
+  <footer class="bg-white border-t border-blue-100 py-4 text-center text-slate-600 text-sm">
+    <div class="max-w-6xl mx-auto px-5">
+      <p>
+        <strong>Smart Bus</strong> &mdash; College Hackathon Prototype &bull;
+        Sample estimates only (not official transport data).
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Illustrative sample schedule data for demonstration only
+    const SCHEDULE_DATA = {
+      Morning: [
+        {
+          busNumber: "Route 98 / SLTB-104",
+          departureTime: "06:00 AM",
+          from: "Sammanthurai",
+          to: "Kalmunai",
+          via: "Malwatta, Sainthamaruthu",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 67 / SLTB-701",
+          departureTime: "06:30 AM",
+          from: "Kalmunai",
+          to: "Akkaraipattu",
+          via: "Nintavur, Addalaichenai",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 214 / SLTB-118",
+          departureTime: "07:15 AM",
+          from: "Ampara",
+          to: "Sammanthurai",
+          via: "Valathapiddy, Veeramunai",
+          status: "Delayed"
+        },
+        {
+          busNumber: "Route 98-E / Exp-202",
+          departureTime: "08:00 AM",
+          from: "Ampara",
+          to: "Kalmunai",
+          via: "Chavalakadai Express",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 218 / SLTB-808",
+          departureTime: "09:20 AM",
+          from: "Akkaraipattu",
+          to: "Ampara",
+          via: "Addalaichenai, Irakkamam",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 48-AC / AC-512",
+          departureTime: "10:45 AM",
+          from: "Akkaraipattu",
+          to: "Sammanthurai",
+          via: "Nintavur, Sainthamaruthu",
+          status: "Delayed"
+        }
+      ],
+      Afternoon: [
+        {
+          busNumber: "Route 98 / SLTB-410",
+          departureTime: "12:15 PM",
+          from: "Kalmunai",
+          to: "Ampara",
+          via: "Sammanthurai Jct, Chavalakadai",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 67 / Pvt-720",
+          departureTime: "01:30 PM",
+          from: "Akkaraipattu",
+          to: "Kalmunai",
+          via: "Addalaichenai, Nintavur",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 214 / Pvt-305",
+          departureTime: "02:40 PM",
+          from: "Sammanthurai",
+          to: "Ampara",
+          via: "Veeramunai, Valathapiddy",
+          status: "Delayed"
+        },
+        {
+          busNumber: "Route 98 / Exp-204",
+          departureTime: "03:45 PM",
+          from: "Kalmunai",
+          to: "Sammanthurai",
+          via: "Sainthamaruthu, Malwatta",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 218 / Pvt-812",
+          departureTime: "04:50 PM",
+          from: "Ampara",
+          to: "Akkaraipattu",
+          via: "Irakkamam, Addalaichenai",
+          status: "On Time"
+        }
+      ],
+      Night: [
+        {
+          busNumber: "Route 98 / SLTB-109",
+          departureTime: "06:15 PM",
+          from: "Sammanthurai",
+          to: "Kalmunai",
+          via: "Malwatta, Sainthamaruthu",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 67 / SLTB-705",
+          departureTime: "07:00 PM",
+          from: "Kalmunai",
+          to: "Akkaraipattu",
+          via: "Nintavur, Addalaichenai",
+          status: "Delayed"
+        },
+        {
+          busNumber: "Route 98-A / AC-518",
+          departureTime: "07:45 PM",
+          from: "Ampara",
+          to: "Kalmunai",
+          via: "Chavalakadai, Sammanthurai Jct",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 218 / SLTB-815",
+          departureTime: "08:30 PM",
+          from: "Akkaraipattu",
+          to: "Ampara",
+          via: "Addalaichenai, Irakkamam",
+          status: "On Time"
+        },
+        {
+          busNumber: "Route 214 / SLTB-122",
+          departureTime: "09:15 PM",
+          from: "Ampara",
+          to: "Sammanthurai",
+          via: "Valathapiddy, Veeramunai",
+          status: "On Time"
+        }
+      ]
+    };
+
+    const PERIOD_LABELS = {
+      Morning: "Morning Departures (05:30 AM – 11:59 AM)",
+      Afternoon: "Afternoon Departures (12:00 PM – 05:59 PM)",
+      Night: "Night Departures (06:00 PM – 10:30 PM)"
+    };
+
+    let activePeriod = "Morning";
+
+    const todayDateEl = document.getElementById("today-date");
+    const periodTabs = document.querySelectorAll(".period-tab");
+    const searchInput = document.getElementById("route-search-input");
+    const clearSearchBtn = document.getElementById("clear-search-btn");
+    const periodWindowEl = document.getElementById("period-window");
+    const scheduleCountEl = document.getElementById("schedule-count");
+    const timelineContainer = document.getElementById("timeline-container");
+    const emptyScheduleState = document.getElementById("empty-schedule-state");
+
+    // Set Today's Date
+    function renderTodayDate() {
+      const now = new Date();
+      const formatted = now.toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+      todayDateEl.textContent = `📅 ${formatted}`;
+    }
+
+    function createTimelineRowHTML(item, isLast) {
+      const isDelayed = item.status === "Delayed";
+
+      const dotColor = isDelayed
+        ? "bg-amber-500 ring-amber-100"
+        : "bg-[#0a66c2] ring-blue-100";
+
+      const statusBadge = isDelayed
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+             <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+             Delayed
+           </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+             <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+             On Time
+           </span>`;
+
+      const connectorLine = isLast
+        ? ""
+        : `<div class="w-0.5 flex-1 bg-slate-200 my-1.5" aria-hidden="true"></div>`;
+
+      return `
+        <div class="flex gap-4 sm:gap-6 group">
+          <!-- Google Maps-style Vertical Timeline Track + Dot -->
+          <div class="flex flex-col items-center pt-1.5 shrink-0">
+            <span class="w-4 h-4 rounded-full ${dotColor} ring-4 transition-transform duration-200 group-hover:scale-110"></span>
+            ${connectorLine}
+          </div>
+
+          <!-- Route Row Card -->
+          <div class="flex-1 ${isLast ? "" : "pb-6"}">
+            <div class="bg-slate-50/70 hover:bg-[#eef5fc]/60 border border-slate-200/80 hover:border-[#0a66c2]/40 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-sm hover:shadow-md">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Left: Big Departure Time + Bus Number -->
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                    ${item.departureTime}
+                  </span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#0a66c2] text-white text-xs font-bold shadow-sm">
+                    ${item.busNumber}
+                  </span>
+                </div>
+
+                <!-- Right: Status Badge -->
+                <div>
+                  ${statusBadge}
+                </div>
+              </div>
+
+              <!-- Bottom: From - To & Via -->
+              <div class="mt-3 pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+                <div class="flex items-center gap-2 text-base font-bold text-slate-800">
+                  <span>${item.from}</span>
+                  <svg class="w-4 h-4 text-[#0a66c2] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                  <span>${item.to}</span>
+                </div>
+                <p class="text-xs text-slate-500 font-medium">
+                  Via ${item.via} &bull; Est. departure
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimeline() {
+      const query = searchInput.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle("hidden", query.length === 0);
+
+      const items = SCHEDULE_DATA[activePeriod] || [];
+      const filtered = items.filter((item) =>
+        item.busNumber.toLowerCase().includes(query)
+      );
+
+      periodWindowEl.textContent = PERIOD_LABELS[activePeriod];
+      scheduleCountEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        timelineContainer.innerHTML = "";
+        emptyScheduleState.classList.remove("hidden");
+        return;
+      }
+
+      emptyScheduleState.classList.add("hidden");
+      timelineContainer.innerHTML = filtered
+        .map((item, idx) => createTimelineRowHTML(item, idx === filtered.length - 1))
+        .join("");
+    }
+
+    // Tab switching
+    periodTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activePeriod = tab.dataset.period;
+        periodTabs.forEach((btn) => {
+          const isActive = btn.dataset.period === activePeriod;
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+          if (isActive) {
+            btn.classList.add("bg-[#0a66c2]", "text-white", "shadow-sm");
+            btn.classList.remove("text-slate-600", "hover:text-slate-900");
+          } else {
+            btn.classList.remove("bg-[#0a66c2]", "text-white", "shadow-sm");
+            btn.classList.add("text-slate-600", "hover:text-slate-900");
+          }
+        });
+        renderTimeline();
+      });
+    });
+
+    // Search filtering
+    searchInput.addEventListener("input", renderTimeline);
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderTimeline();
+      searchInput.focus();
+    });
+
+    // Initial render
+    renderTodayDate();
+    renderTimeline();
+  </script>
+</body>
+</html>
